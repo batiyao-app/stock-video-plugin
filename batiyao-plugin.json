@@ -1,0 +1,228 @@
+{
+  "batiyao_plugin": "1.1",
+  "name": "stock-video",
+  "display_name": "Stock Video Finder",
+  "version": "1.0.0",
+  "description": "Find and preview existing vertical stock footage from free-stock.video. Your search terms go directly to that site. No account, payment or media upload is needed.",
+  "author": {
+    "name": "Batiyao contributors",
+    "url": "https://github.com/batiyao-app"
+  },
+  "repository": "https://github.com/batiyao-app/stock-video-plugin",
+  "license": "MIT",
+  "privacy_policy": "https://github.com/batiyao-app/stock-video-plugin#privacy",
+  "age_rating": "18+",
+  "icon": "icon.png",
+  "entry_point": "dist/plugin.js",
+  "files": [
+    "dist/plugin.js"
+  ],
+  "tools": [
+    {
+      "name": "search_stock_videos",
+      "description": "Find existing free vertical stock videos by keyword; does not create videos. Shows source links, quality and duration. Use for stock footage or B-roll searches.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Subject or mood in a few words, such as mountains or city traffic."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6,
+            "default": 6,
+            "description": "Number of matches to show, up to 6."
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "HD",
+              "4K"
+            ],
+            "description": "HD = high definition. 4K = ultra-high definition. Filter the search results only if requested."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 59,
+            "default": 0,
+            "description": "When asked for more, use the previous next_offset with the same query and quality."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "properties": {
+                "video_id": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,11}$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "quality": {
+                  "type": "string"
+                },
+                "duration": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "video_id",
+                "title",
+                "url",
+                "quality",
+                "duration"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "available_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 59
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 59
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "results",
+          "available_count",
+          "offset",
+          "next_offset",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_stock_video",
+      "description": "Show an existing stock video's details and source-hosted preview; creates nothing. First search_stock_videos to find its video_id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "description": "Numeric video_id returned by search_stock_videos, or supplied by the person."
+          }
+        },
+        "required": [
+          "video_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,11}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "quality": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "license_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "preview_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "video_id",
+          "title",
+          "url",
+          "quality",
+          "duration",
+          "format",
+          "description",
+          "license",
+          "license_url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ],
+  "user_config": {},
+  "allowed_hosts": [
+    "https://free-stock.video"
+  ],
+  "host_purposes": {
+    "https://free-stock.video": "Searches public stock video pages and retrieves details for the clip you choose."
+  },
+  "capabilities": []
+}
